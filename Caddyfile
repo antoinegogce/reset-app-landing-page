@@ -19,6 +19,13 @@ api.getresetapp.com {
 #     reverse_proxy uptime-kuma:3001
 # }
 
+# Roulette Menu — projet ~/Code/roulette-menu (container roulette-menu:80, réseau reset_shared).
+# Ce bloc ne vivait que dans le Caddyfile du VPS : versionné ici pour qu'un déploiement
+# de ce dépôt ne fasse pas tomber menu.calliclesprojects.com.
+menu.calliclesprojects.com {
+    reverse_proxy roulette-menu:80
+}
+
 # Project 2030 counter (calliclesprojects.com)
 calliclesprojects.com, www.calliclesprojects.com {
     reverse_proxy project2030-counter:80
