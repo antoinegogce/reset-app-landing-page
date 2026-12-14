@@ -1,17 +1,36 @@
 # RESET App Landing Page
 # Redirect root domain to www
 getresetapp.com {
-    redir https://www.getresetapp.com{uri} permanent
+	redir https://www.getresetapp.com{uri} permanent
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 }
 
 # Main site
 www.getresetapp.com {
-    reverse_proxy app:3000
+	reverse_proxy app:3000
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-X-Powered-By
+	}
 }
 
 # RESET API (backend self-host)
 api.getresetapp.com {
-    reverse_proxy reset-api:3001
+	reverse_proxy reset-api:3001
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net data:; img-src 'self' data: https://fastapi.tiangolo.com https://cdn.jsdelivr.net https://cdn.redoc.ly https://fonts.gstatic.com; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+	}
 }
 
 # Optional Uptime Kuma (uncomment to enable)
@@ -20,11 +39,36 @@ api.getresetapp.com {
 # }
 
 # Project 2030 counter (calliclesprojects.com)
-calliclesprojects.com, www.calliclesprojects.com {
-    reverse_proxy project2030-counter:80
+www.calliclesprojects.com {
+	redir https://calliclesprojects.com{uri} permanent
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}
+
+calliclesprojects.com {
+	redir /dashboard /dashboard/ 308
+	handle /dashboard/* {
+		basic_auth {
+			import /config/callicles-users
+		}
+		header Cache-Control "private, no-store"
+		header Referrer-Policy "no-referrer"
+		header X-Frame-Options "DENY"
+		header X-Content-Type-Options "nosniff"
+		header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		header -Server
+		reverse_proxy callicles-dashboard:8080 {
+			header_up -Authorization
+		}
+	}
+	handle {
+		reverse_proxy project2030-counter:80
+	}
+	header -Server
 }
 
 # Roulette Menu (repo rubisanto/roulette-menu)
 menu.calliclesprojects.com {
-    reverse_proxy roulette-menu:80
+	reverse_proxy roulette-menu:80
+	header -Server
 }
