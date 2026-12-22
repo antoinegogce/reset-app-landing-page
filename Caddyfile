@@ -59,6 +59,12 @@ calliclesprojects.com {
 		reverse_proxy cairn:3000
 	}
 
+	# Biberon, carnet de biberons (repo rubisanto/biberon)
+	redir /biberon /biberon/ 308
+	handle_path /biberon/* {
+		reverse_proxy biberon:3000
+	}
+
 	# Citations de Nietzsche (site statique)
 	redir /nietzsche /nietzsche/ 308
 	handle_path /nietzsche/* {
