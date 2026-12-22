@@ -65,6 +65,12 @@ calliclesprojects.com {
 		reverse_proxy nietzsche-citations:8080
 	}
 
+	# Citations de Schopenhauer (repo rubisanto/schopenhauer-citations)
+	redir /schopenhauer /schopenhauer/ 308
+	handle_path /schopenhauer/* {
+		reverse_proxy schopenhauer-citations:8080
+	}
+
 	handle /dashboard/* {
 		basic_auth {
 			import /config/callicles-users
