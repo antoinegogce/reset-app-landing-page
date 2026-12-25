@@ -77,6 +77,12 @@ calliclesprojects.com {
 		reverse_proxy schopenhauer-citations:8080
 	}
 
+	# Socrate à l’épreuve
+	redir /socrate /socrate/ 308
+	handle_path /socrate/* {
+		reverse_proxy socrate-a-l-epreuve:8080
+	}
+
 	handle /dashboard/* {
 		basic_auth {
 			import /config/callicles-users
