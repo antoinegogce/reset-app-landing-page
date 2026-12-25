@@ -83,6 +83,12 @@ calliclesprojects.com {
 		reverse_proxy socrate-a-l-epreuve:8080
 	}
 
+	# Schopenhauer à l’épreuve (repo rubisanto/schopenhauer-a-l-epreuve)
+	redir /schopenhauer-epreuve /schopenhauer-epreuve/ 308
+	handle_path /schopenhauer-epreuve/* {
+		reverse_proxy schopenhauer-a-l-epreuve:8080
+	}
+
 	handle /dashboard/* {
 		basic_auth {
 			import /config/callicles-users
