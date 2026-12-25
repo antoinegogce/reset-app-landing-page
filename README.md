@@ -15,13 +15,7 @@ DATABASE_URL=file:./data/db.sqlite
 RESEND_API_KEY=re_xxxxx
 RESEND_FROM_EMAIL="RESET <contact@reset.app>"
 RESEND_REPLY_TO=contact@reset.app
-
-# Upstash Redis (rate limiting)
-UPSTASH_REDIS_REST_URL=https://xxxxx.upstash.io
-UPSTASH_REDIS_REST_TOKEN=xxxxx
 ```
-
-You can get Upstash credentials for free at [console.upstash.com](https://console.upstash.com/).
 
 `RESEND_FROM_EMAIL` must use a domain verified in the [Resend dashboard](https://resend.com/domains). Until your domain is verified, you can test with `RESET <onboarding@resend.dev>` (emails only go to the address on your Resend account).
 
@@ -61,8 +55,6 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
    - `DATABASE_URL`
    - `RESEND_API_KEY`
    - `RESEND_FROM_EMAIL`
-   - `UPSTASH_REDIS_REST_URL`
-   - `UPSTASH_REDIS_REST_TOKEN`
 3. Deploy!
 
 Check out the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

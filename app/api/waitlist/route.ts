@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { Resend } from "resend";
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
 import prisma from "@/lib/db";
+import { rateLimiter, visitorKey } from "@/lib/rate-limit";
 import { waitlistConfirmationEmail } from "@/lib/emails/waitlist-confirmation";
 
 function isValidEmail(input: unknown): input is string {
@@ -17,13 +16,11 @@ function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
 
-// Rate limiter: 5 requests per minute per IP
-const ratelimit = new Ratelimit({
-  redis: Redis.fromEnv(),
-  limiter: Ratelimit.slidingWindow(5, "1 m"),
-  analytics: true,
-  prefix: "waitlist",
-});
+// Par visiteur : 5 requêtes par minute et 20 par heure.
+const perMinute = rateLimiter(5, 60_000);
+const perHour = rateLimiter(20, 60 * 60_000);
+// Pour tout le site : au-delà, l'inscription est gardée mais l'email de confirmation n'est pas envoyé.
+const confirmationEmails = rateLimiter(50, 60 * 60_000);
 
 export async function POST(req: Request) {
   try {
@@ -36,25 +33,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-      ?? req.headers.get("x-real-ip")
-      ?? "anonymous";
+    const visitor = visitorKey(req.headers.get("x-forwarded-for"));
 
-    try {
-      const { success, remaining } = await ratelimit.limit(ip);
-
-      if (!success) {
-        return NextResponse.json(
-          { ok: false, error: "Trop de requêtes. Réessaie dans une minute." },
-          { status: 429, headers: { "X-RateLimit-Remaining": String(remaining) } },
-        );
-      }
-    } catch (rateLimitError) {
-      // Fail-open : si Redis/Upstash est indisponible, on n'empêche pas
-      // l'inscription. Le honeypot + la validation email restent les garde-fous.
-      console.error(
-        "Waitlist warning: rate limiter indisponible, fail-open",
-        rateLimitError,
+    if (!perMinute(visitor) || !perHour(visitor)) {
+      return NextResponse.json(
+        { ok: false, error: "Trop de requêtes. Réessaie plus tard." },
+        { status: 429 },
       );
     }
 
@@ -103,6 +87,11 @@ export async function POST(req: Request) {
     const fromEmail = process.env.RESEND_FROM_EMAIL;
     if (!fromEmail) {
       console.warn("Waitlist warning: RESEND_FROM_EMAIL is not configured, skipping confirmation email");
+      return NextResponse.json({ ok: true }, { status: 200 });
+    }
+
+    if (!confirmationEmails("all")) {
+      console.warn("Waitlist warning: confirmation email limit reached, skipping confirmation email");
       return NextResponse.json({ ok: true }, { status: 200 });
     }
 
