@@ -95,6 +95,12 @@ calliclesprojects.com {
 		reverse_proxy refute:8080
 	}
 
+	# Agôgè, discipline et maîtrise de soi (repo rubisanto/agoge)
+	redir /agoge /agoge/ 308
+	handle_path /agoge/* {
+		reverse_proxy agoge:8080
+	}
+
 	handle /dashboard/* {
 		basic_auth {
 			import /config/callicles-users
