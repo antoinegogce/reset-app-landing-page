@@ -101,6 +101,12 @@ calliclesprojects.com {
 		reverse_proxy agoge:8080
 	}
 
+	# Garnison, la jumelle d'Agôgè (repo rubisanto/garnison)
+	redir /garnison /garnison/ 308
+	handle_path /garnison/* {
+		reverse_proxy garnison:8080
+	}
+
 	handle /dashboard/* {
 		basic_auth {
 			import /config/callicles-users
