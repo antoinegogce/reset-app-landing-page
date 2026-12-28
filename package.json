@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
-    "@sentry/nextjs": "^10.78.2",
+    "@sentry/nextjs": "^11.29.0",
     "next": "^16.5.3",
     "posthog-js": "^1.396.0",
     "react": "19.2.1",
@@ -30,6 +30,8 @@
     "typescript": "^5"
   },
   "overrides": {
-    "postcss": "^8.5.10"
+    "postcss": "^8.5.10",
+    "effect": "^3.22.6",
+    "deepmerge-ts": "^8.0.3"
   }
 }
